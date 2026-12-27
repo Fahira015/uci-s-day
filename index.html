@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Happy Uci's Day!</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Dancing+Script:wght@700&family=Emilys+Candy&family=Fredoka:wght@400;600&family=Pixelify+Sans:wght@700&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font: 500 1.3rem 'Fredoka', sans-serif;
+      color: #6b3a4a;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: #ffdfe8 var(--bg) top center / 100% auto repeat-y;
+    }
+
+    h1,
+    h2 {
+      color: #d94f82;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    h1 {
+      font-size: 2.7rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-bottom: 14px;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    main {
+      max-width: 430px;
+      margin: 0 auto;
+      padding: 30px 18px 60px;
+    }
+
+    .kartu {
+      position: relative;
+      margin-bottom: 54px;
+      padding: 34px 20px 28px;
+      text-align: center;
+      background: rgba(255, 251, 240, .94);
+      border-radius: 40px 28px 44px 30px;
+      box-shadow: 0 12px 28px rgba(217, 79, 130, .18);
+    }
+
+    .tombol {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 8px 26px;
+      font-weight: 700;
+      background: #cdeeb9;
+      border-radius: 999px;
+      box-shadow: 0 6px 14px rgba(150, 90, 100, .18);
+    }
+
+    .tombol:active {
+      transform: scale(.93);
+    }
+
+    /* stiker dari aset */
+    .stiker {
+      position: absolute;
+      z-index: 3;
+      width: 96px;
+      padding: 0;
+    }
+
+    .stiker img {
+      display: block;
+      width: 100%;
+      animation: melayang 3s ease-in-out infinite;
+      filter: drop-shadow(0 5px 6px rgba(120, 70, 90, .25));
+    }
+
+    .bulat img {
+      aspect-ratio: 1;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 5px solid #fff;
+    }
+
+    .stiker.dipencet img {
+      animation: joget .8s;
+    }
+
+    @keyframes melayang {
+      50% {
+        transform: translateY(-7px) rotate(3deg);
+      }
+    }
+
+    @keyframes joget {
+      25% {
+        transform: translateY(-20px) rotate(-14deg);
+      }
+
+      50% {
+        transform: scale(1.15, .85);
+      }
+
+      75% {
+        transform: rotate(12deg);
+      }
+    }
+
+    .hati {
+      position: fixed;
+      z-index: 9;
+      pointer-events: none;
+      animation: naik 1.1s ease-out forwards;
+    }
+
+    @keyframes naik {
+      to {
+        transform: translateY(-110px) scale(1.4);
+        opacity: 0;
+      }
+    }
+
+    .confetti {
+      position: fixed;
+      z-index: 9;
+      top: -30px;
+      pointer-events: none;
+      animation: jatuh 3s linear forwards;
+    }
+
+    @keyframes jatuh {
+      to {
+        transform: translateY(110vh) rotate(360deg);
+      }
+    }
+
+    /* halaman kode */
+    #kunci {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--garis) right center / cover;
+    }
+
+    #kunci .kartu {
+      width: 100%;
+      max-width: 380px;
+      margin: 40px 0 0;
+      padding-top: 125px;
+    }
+
+    #kunci .stiker {
+      top: -80px;
+      left: calc(50% - 55px);
+      width: 110px;
+    }
+
+    .kotak-angka {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .kotak-angka input {
+      width: 54px;
+      height: 64px;
+      text-align: center;
+      font: 700 2rem 'Fredoka', sans-serif;
+      color: #6b3a4a;
+      background: #fff;
+      border: 3px solid #ffabc6;
+      border-radius: 18px;
+    }
+
+    .salah {
+      animation: geleng .5s;
+    }
+
+    @keyframes geleng {
+
+      25%,
+      75% {
+        transform: translateX(-12px);
+      }
+
+      50% {
+        transform: translateX(12px);
+      }
+    }
+
+    #pesanSalah {
+      min-height: 30px;
+      margin-top: 8px;
+    }
+
+    #tombolHint {
+      text-decoration: underline;
+      color: #d94f82;
+      font-weight: 700;
+    }
+
+    #hint {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      background: #fff0a8;
+      border-radius: 20px;
+      font-weight: 700;
+    }
+
+    #hint.muncul {
+      display: block;
+      animation: pop .6s;
+    }
+
+    @keyframes pop {
+      0% {
+        transform: scale(0) rotate(-12deg);
+      }
+
+      70% {
+        transform: scale(1.12) rotate(4deg);
+      }
+    }
+
+    /* photo strip */
+    .strip {
+      width: 230px;
+      margin: 0 auto;
+      padding: 14px 14px 6px;
+      background: #fff;
+      transform: rotate(-3deg);
+      box-shadow: 0 10px 22px rgba(120, 70, 90, .25);
+    }
+
+    .foto {
+      aspect-ratio: 4/3;
+      background: #e4f4d8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .strip p {
+      margin: 2px 0 10px;
+      font-size: 1.1rem;
+    }
+
+    /* lagu */
+    #piringan {
+      width: 170px;
+      height: 170px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 5px, #f58bb0 6px 32px, transparent 33px), repeating-radial-gradient(circle, #5b3d47 0 4px, #765560 5px 6px);
+    }
+
+    .muter {
+      animation: muter 3s linear infinite;
+    }
+
+    @keyframes muter {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* amplop vektor dan kartu ucapan */
+    #amplop {
+      display: block;
+      width: 100%;
+      max-width: 300px;
+      margin: 0 auto;
+    }
+
+    #amplop svg {
+      width: 100%;
+      overflow: visible;
+      transition: margin .5s;
+    }
+
+    #amplop.buka svg {
+      margin-top: 45px;
+    }
+
+    #amplop .tutup {
+      transform-origin: 150px 20px;
+      transition: transform .5s;
+    }
+
+    #amplop.buka .tutup {
+      transform: scaleY(-.7);
+    }
+
+    #ucapan {
+      display: none;
+      margin-top: 20px;
+      padding: 20px 18px;
+      background: #fff;
+      border: 3px solid #ffabc6;
+      border-radius: 22px;
+    }
+
+    #ucapan.muncul {
+      display: block;
+      animation: keluar .8s;
+    }
+
+    @keyframes keluar {
+      from {
+        opacity: 0;
+        transform: translateY(-90px) scale(.5);
+      }
+    }
+
+    #ucapan img {
+      width: 130px;
+    }
+
+    #surat {
+      white-space: pre-line;
+      line-height: 1.5;
+    }
+
+    /* kue */
+    #kue img {
+      width: 260px;
+      max-width: 100%;
+    }
+
+    .api {
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: api .5s ease-in-out infinite alternate;
+    }
+
+    @keyframes api {
+      to {
+        transform: scale(.85, 1.15) rotate(4deg);
+      }
+    }
+
+    .padam .api {
+      display: none;
+    }
+
+    #hasil {
+      min-height: 60px;
+      margin-top: 10px;
+      padding-right: 56px;
+      padding-left: 56px;
+    }
+
+    #isi {
+      display: none;
+    }
+
+    body {
+      font-weight: 400;
+      font-size: 1.1rem;
+    }
+
+    h2 {
+      font-family: 'Emilys Candy', cursive;
+      font-weight: 400;
+      font-size: 1.8rem;
+    }
+
+    #kunci h2 {
+      font-family: 'Cherry Bomb One', cursive;
+    }
+
+    .strip p,
+    #tombolHint {
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.35rem;
+    }
+
+    .tombol {
+      font-weight: 600;
+    }
+
+    #judul {
+      position: relative;
+      margin: 44px 0 56px;
+      line-height: 1;
+      font-weight: 400;
+    }
+
+    #judul .baris {
+      display: block;
+      white-space: nowrap;
+    }
+
+    #judul .h {
+      font: 4.6rem 'Cherry Bomb One', cursive;
+      color: #a9ce86;
+    }
+
+    #judul .appy {
+      font: 700 3.3rem 'Pixelify Sans', monospace;
+      color: #ff9fbe;
+    }
+
+    #judul .b {
+      font: 700 4.6rem 'Dancing Script', cursive;
+      color: #ff9fbe;
+    }
+
+    #judul .irthday {
+      font: 3rem 'Cherry Bomb One', cursive;
+      color: #a9ce86;
+    }
+
+    #judul .nama {
+      display: block;
+      font: 2.6rem 'Emilys Candy', cursive;
+      color: #d94f82;
+    }
+
+    .bunga {
+      position: absolute;
+      font-size: 1.4rem;
+    }
+
+    .f1 {
+      left: 0;
+      top: 0;
+    }
+
+    .f2 {
+      right: 8px;
+      top: 40px;
+    }
+
+    .f3 {
+      left: 6px;
+      bottom: 0;
+    }
+
+    .sampul {
+      position: relative;
+      margin-bottom: 60px;
+      padding-top: 70px;
+    }
+
+    #judul {
+      margin: 0;
+      position: relative;
+      z-index: 2;
+    }
+
+    #judul img {
+      display: block;
+      width: 100%;
+    }
+
+    .pita {
+      position: relative;
+      z-index: 1;
+      margin: -11% -10px 0;
+    }
+
+    .pita img {
+      display: block;
+      width: 100%;
+    }
+
+    .pita span {
+      position: absolute;
+      left: 41%;
+      right: 6%;
+      top: 50%;
+      height: 17%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font: 1.7rem 'Cherry Bomb One', cursive;
+      color: #fff;
+    }
+
+    #ucapan {
+      padding: 0;
+      border: none;
+      background: none;
+    }
+
+    .pos {
+      position: relative;
+      padding: 24px 18px;
+      border: 12px solid transparent;
+      background: linear-gradient(#fffaf0, #fffaf0) padding-box,
+        repeating-linear-gradient(-45deg, #f8b9d0 0 14px, #fffaf0 14px 24px, #bcdc98 24px 38px, #fffaf0 38px 48px) border-box;
+      box-shadow: 0 0 0 3px #e58bab, 8px 12px 0 rgba(229, 139, 171, .35);
+      transform: rotate(-1deg);
+    }
+
+    .pita-pink {
+      position: absolute;
+      top: -34px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2.8rem;
+    }
+
+    .atas {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kiri {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border-right: 3px solid #9fd3e8;
+      padding-right: 8px;
+      min-width: 0;
+    }
+
+    .kiri b {
+      font: 700 1.5rem 'Dancing Script', cursive;
+      color: #79b58c;
+    }
+
+    .kiri strong {
+      font: 400 2.8rem 'Cherry Bomb One', cursive;
+      color: #f58bb0;
+    }
+
+    .kiri em {
+      font: 700 1.3rem 'Dancing Script', cursive;
+      color: #79b58c;
+      font-style: normal;
+    }
+
+    .kanan {
+      flex: 1;
+      color: #e06a95;
+      font-size: .95rem;
+      position: relative;
+    }
+
+    .kanan p {
+      border-bottom: 2px solid #bfe0ee;
+      padding: 3px 0;
+    }
+
+    .prangko {
+      width: 68px;
+      height: 80px;
+      margin-left: auto;
+      padding: 6px;
+      background: #ffd6e4;
+      border: 4px dotted #fff;
+      outline: 2px solid #f4a9c1;
+    }
+
+    #ucapan .prangko img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cap {
+      position: absolute;
+      top: 18px;
+      left: 2px;
+      width: 58px;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .7rem;
+      color: #6fa85f;
+      border: 3px double #8fc07c;
+      border-radius: 50%;
+      transform: rotate(-18deg);
+    }
+
+    #surat {
+      border-top: 2px dashed #f4a9c1;
+      padding-top: 12px;
+      line-height: 1.6;
+    }
+
+    .sampul {
+      padding-bottom: 30px;
+    }
+
+    .pita span {
+      left: 44%;
+      right: 2%;
+      top: 40%;
+      height: 34%;
+      font: clamp(2.8rem, 14vw, 3.8rem) 'Emilys Candy', cursive;
+      color: #d94f82;
+      text-shadow: -2px -2px 0 #fff, 2px -2px 0 #fff, -2px 2px 0 #fff, 2px 2px 0 #fff, 0 4px 8px rgba(120, 70, 90, .35);
+      white-space: nowrap;
+    }
+
+    .pita span {
+      left: 37%;
+      right: 9%;
+      color: #fff;
+      -webkit-text-stroke: 7px #f0699a;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 6px rgba(120, 70, 90, .3);
+    }
+  </style>
+</head>
+
+<body>
+
+  <section id="kunci">
+    <div class="kartu">
+      <button class="stiker" data-aset="kelinci" aria-label="kelinci"></button>
+      <h2>Masukkin kode rahasia</h2>
+      <div class="kotak-angka" id="kotakAngka"></div>
+      <p id="pesanSalah"></p>
+      <button id="tombolHint">Mau hint?</button>
+      <p id="hint">✨ Tanggal dan bulan lahir Uci ✨</p>
+    </div>
+  </section>
+
+  <main id="isi">
+    <div class="sampul">
+      <button class="stiker bulat" data-aset="anjing" style="top:-22px;right:-8px;width:88px"
+        aria-label="anjing"></button>
+      <h1 id="judul"><img data-aset="hbd" alt="Happy Birthday"></h1>
+      <div class="pita"><img data-aset="pita" alt=""><span id="namaJudul"></span></div>
+      <button class="stiker" data-aset="kucing" style="bottom:-52px;right:-8px;width:64px" aria-label="kucing"></button>
+    </div>
+
+    <div class="kartu">
+      <button class="stiker" data-aset="bintang" style="top:-34px;left:-10px" aria-label="bintang"></button>
+      <h2>Our Memories</h2>
+      <div class="strip" id="galeri"></div>
+    </div>
+
+    <div class="kartu">
+      <button class="stiker" data-aset="gitar" style="top:-52px;right:-10px;width:120px"
+        aria-label="kucing gitar"></button>
+      <h2 style="margin-top:20px">Lagu buat Uci</h2>
+      <div id="piringan"></div>
+      <audio id="audio" src="lagu.mp3" loop></audio>
+      <button class="tombol" id="tombolLagu">▶ Putar</button>
+      <p id="infoLagu"></p>
+    </div>
+
+    <div class="kartu">
+      <button class="stiker" data-aset="mitsuri" style="top:-48px;left:-8px;width:104px" aria-label="mitsuri"></button>
+      <h2 style="margin-top:14px">Ada surat buat Uci</h2>
+      <button id="amplop" aria-label="buka surat">
+        <svg viewBox="0 0 300 200">
+          <rect x="10" y="20" width="280" height="170" rx="16" fill="#f9a1bf" />
+          <path d="M14 186 L150 92 L286 186 Z" fill="#ffc2d6" />
+          <path class="tutup" d="M14 24 L150 128 L286 24 Z" fill="#ffd9e5" stroke="#fff" stroke-width="4"
+            stroke-linejoin="round" />
+          <path d="M150 128 c-34 -20 -24 -48 0 -30 c24 -18 34 10 0 30z" fill="#bfe5a8" stroke="#fff" stroke-width="3" />
+        </svg>
+      </button>
+      <p id="infoSurat">Pencet amplopnya yaa beb</p>
+      <div id="ucapan">
+        <div class="pos">
+          <span class="pita-pink">🎀</span>
+          <div class="atas">
+            <div class="kiri">
+              <b>untuk</b>
+              <strong id="namaPos"></strong>
+              <em>happy birthday ♡</em>
+            </div>
+            <div class="kanan">
+              <div class="prangko"><img src="muka.jpeg" alt="Pai"></div>
+              <div class="cap">POS<br>PAI</div>
+              <p>31 Desember</p>
+              <p>dari Pai</p>
+            </div>
+          </div>
+          <p id="surat"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="kartu">
+      <button class="stiker" data-aset="kelinci" style="bottom:-64px;right:-10px;width:80px"
+        aria-label="kelinci"></button>
+      <h2>Tiup lilinnya</h2>
+      <div id="kue"><img data-aset="kue" alt="kue ulang tahun"></div>
+      <button class="tombol" id="tombolTiup">Fuuuh</button>
+      <p id="hasil"></p>
+    </div>
+  </main>
+  <script src="aset.js"></script>
+
+  <script>
+    // ====== GANTI BAGIAN INI AJA ======
+    const nama = "Uci";
+    const kode = "3112"; // tanggal dan bulan lahir, jumlah kotak ngikutin ini
+
+    const foto = [
+      { file: "foto1.jpeg", teks: "ss pertama sama ucii" },
+      { file: "foto2.jpeg", teks: "ucii lucu n gemesin banget" },
+      { file: "foto3.jpeg", teks: "aspi part 5 seru bangett yahh" }
+    ];
+
+const surat = `Haiii Uci sayanggg!! 💗
+
+HAPPY BIRTHDAYYYY, beb!! 🥳🎂
+
+Makasih yaa udah hadir dan jadi salah satu orang yang aku kenal sampai sekarang. Gak nyangka banget yaa, awalnya cuma kenal dari chat global ML, yang awalnya mungkin cuma ngobrol random, eh ternyata bisa temenan selama ini WKWKWK. Dari tahun 2024 sampai sekarang, udah 2 tahun aja kita kenal. Time flies so fast yaa, beb!!
+
+I'm really grateful that I met you. Walaupun kita cuma kenal lewat layar dan belum pernah ketemu secara langsung, aku seneng banget bisa kenal kamu. Makasih udah mau nemenin aku ngobrol, cerita, bercanda, dan jadi bagian dari hari-hari aku. Semoga kamu juga ngerasa seneng punya aku sebagai temen yaa HAHAHA.
+
+Di umur kamu yang baru ini, aku berharap semoga kamu selalu sehat, bahagia, dilancarkan semua urusannya, dan dikelilingi orang-orang baik. Semoga semua hal yang kamu pengenin, semua doa yang kamu simpen, dan semua yang lagi kamu usahain bisa tercapai satu-satu. Jangan terlalu keras sama diri sendiri yaa, beb. Kalau lagi capek, jangan lupa istirahat. You deserve so many good things in life!!
+
+And one more thing, semoga kita bisa temenan terus yaaa, jangan bosen-bosen sama aku WKWKWK. Semoga friendship kita bisa bertahan lama, gak cuma sampai 2 tahun ini aja, tapi sampai tahun-tahun berikutnya. Semoga suatu hari nanti kita bisa ketemuan beneran, bisa ngobrol langsung, ketawa bareng, dan akhirnya gak cuma kenal lewat layar lagi. Manifesting our first meeting someday!! 🥹💗
+
+Once again, happy birthday, Uci sayanggg! I hope this year treats you kindly. Stay happy, stay healthy, and stay being you. Sending you the biggest virtual hug everrr!!
+
+Love you, beb! ♡
+
+From,
+Pai yang beruntung bisa kenal Uci ♡`;
+    // ==================================
+
+    document.getElementById("namaJudul").textContent = nama + "!";
+    document.getElementById("namaPos").textContent = nama;
+    document.getElementById("surat").textContent = surat;
+
+    // pasang gambar aset
+    document.documentElement.style.setProperty("--bg", "url(" + ASET.bg + ")");
+    document.documentElement.style.setProperty("--garis", "url(" + ASET.garis + ")");
+    document.querySelectorAll("img[data-aset]").forEach(function (g) { g.src = ASET[g.dataset.aset]; });
+
+    function keluarHati(elemen) {
+      const posisi = elemen.getBoundingClientRect();
+      const bentuk = ["💖", "💕", "💗"];
+      for (let i = 0; i < 6; i++) {
+        const h = document.createElement("span");
+        h.className = "hati";
+        h.textContent = bentuk[i % bentuk.length];
+        h.style.left = posisi.left + Math.random() * posisi.width - 12 + "px";
+        h.style.top = posisi.top + Math.random() * 30 + "px";
+        h.style.animationDelay = i * 0.08 + "s";
+        document.body.appendChild(h);
+        setTimeout(function () { h.remove(); }, 1600);
+      }
+    }
+
+    const stiker = document.querySelectorAll(".stiker");
+    for (let i = 0; i < stiker.length; i++) {
+      const tombol = stiker[i];
+      const gambar = document.createElement("img");
+      gambar.src = ASET[tombol.dataset.aset];
+      gambar.alt = "";
+      tombol.appendChild(gambar);
+      tombol.onclick = function () {
+        tombol.classList.remove("dipencet");
+        void tombol.offsetWidth;
+        tombol.classList.add("dipencet");
+        keluarHati(tombol);
+      };
+    }
+
+    // photo strip
+    for (let i = 0; i < foto.length; i++) {
+      const kotak = document.createElement("div");
+      kotak.className = "foto";
+      const gambar = document.createElement("img");
+      gambar.src = foto[i].file;
+      gambar.alt = foto[i].teks;
+      gambar.onerror = function () { kotak.textContent = "taruh " + foto[i].file; };
+      const teks = document.createElement("p");
+      teks.textContent = foto[i].teks;
+      kotak.appendChild(gambar);
+      document.getElementById("galeri").appendChild(kotak);
+      document.getElementById("galeri").appendChild(teks);
+    }
+
+    function hujanConfetti() {
+      const bentuk = ["🌸", "✨", "🎈", "💖"];
+      for (let i = 0; i < 35; i++) {
+        const c = document.createElement("span");
+        c.className = "confetti";
+        c.textContent = bentuk[i % bentuk.length];
+        c.style.left = Math.random() * 92 + "vw";
+        c.style.animationDelay = Math.random() * 1.5 + "s";
+        document.body.appendChild(c);
+        setTimeout(function () { c.remove(); }, 5000);
+      }
+    }
+
+    document.getElementById("tombolHint").onclick = function () {
+      const hint = document.getElementById("hint");
+      hint.classList.remove("muncul");
+      void hint.offsetWidth;
+      hint.classList.add("muncul");
+      keluarHati(hint);
+    };
+
+    document.getElementById("amplop").onclick = function () {
+      document.getElementById("amplop").classList.add("buka");
+      document.getElementById("infoSurat").textContent = "";
+      document.getElementById("ucapan").classList.add("muncul");
+      keluarHati(document.getElementById("amplop"));
+    };
+
+    const audio = document.getElementById("audio");
+    const tombolLagu = document.getElementById("tombolLagu");
+    tombolLagu.onclick = function () {
+      if (audio.paused) {
+        audio.play().catch(function () {
+          document.getElementById("infoLagu").textContent = "taruh file lagu.mp3 dulu yaa";
+        });
+      } else {
+        audio.pause();
+      }
+    };
+    audio.onplay = function () {
+      tombolLagu.textContent = "⏸ Jeda";
+      document.getElementById("piringan").classList.add("muter");
+    };
+    audio.onpause = function () {
+      tombolLagu.textContent = "▶ Putar";
+      document.getElementById("piringan").classList.remove("muter");
+    };
+
+    document.getElementById("tombolTiup").onclick = function () {
+      document.querySelector("#kue img").src = ASET.kuePadam;
+      document.getElementById("hasil").textContent = "Yeayy! Semoga harapan uci terkabul yaa beb 💖";
+      hujanConfetti();
+    };
+
+    // kotak angka
+    const inputs = [];
+
+    function cekKode() {
+      let isian = "";
+      for (let i = 0; i < inputs.length; i++) {
+        isian += inputs[i].value;
+      }
+      if (isian.length < kode.length) return;
+
+      if (isian === kode) {
+        document.activeElement.blur();
+        document.getElementById("kunci").style.display = "none";
+        document.getElementById("isi").style.display = "block";
+        window.scrollTo(0, 0);
+        hujanConfetti();
+      } else {
+        const area = document.getElementById("kotakAngka");
+        area.classList.remove("salah");
+        void area.offsetWidth;
+        area.classList.add("salah");
+        document.getElementById("pesanSalah").textContent = "Hmm salah, coba lagi yaa";
+        for (let i = 0; i < inputs.length; i++) {
+          inputs[i].value = "";
+        }
+        inputs[0].focus();
+      }
+    }
+
+    for (let i = 0; i < kode.length; i++) {
+      const input = document.createElement("input");
+      input.type = "text";
+      input.inputMode = "numeric";
+      input.maxLength = 1;
+      input.setAttribute("aria-label", "angka " + (i + 1));
+      input.oninput = function () {
+        input.value = input.value.replace(/[^0-9]/g, "");
+        if (input.value !== "" && i < kode.length - 1) inputs[i + 1].focus();
+        cekKode();
+      };
+      input.onkeydown = function (e) {
+        if (e.key === "Backspace" && input.value === "" && i > 0) inputs[i - 1].focus();
+      };
+      inputs.push(input);
+      document.getElementById("kotakAngka").appendChild(input);
+    }
+  </script>
+</body>
+
+</html>
